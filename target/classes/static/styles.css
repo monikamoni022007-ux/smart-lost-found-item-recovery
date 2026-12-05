@@ -1,0 +1,154 @@
+:root {
+  --navy-950: #060d1f;
+  --navy-900: #0b162c;
+  --navy-800: #122244;
+  --purple-600: #6d28d9;
+  --purple-700: #5b21b6;
+  --slate-50: #f8fafc;
+  --slate-200: #e2e8f0;
+  --slate-500: #64748b;
+  --slate-900: #0f172a;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--slate-50);
+  color: var(--slate-900);
+}
+
+h1, h2, h3, h4, h5, .font-display {
+  font-family: "Outfit", system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-navy {
+  background-color: var(--navy-900) !important;
+}
+
+.bg-navy-card {
+  background-color: var(--navy-800) !important;
+}
+
+.text-purple {
+  color: var(--purple-600) !important;
+}
+
+.btn-purple {
+  background-color: var(--purple-600);
+  border-color: var(--purple-600);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-purple:hover,
+.btn-purple:focus {
+  background-color: var(--purple-700);
+  border-color: var(--purple-700);
+  color: #ffffff;
+}
+
+.btn-navy {
+  background-color: var(--navy-900);
+  border-color: var(--navy-900);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-navy:hover {
+  background-color: var(--navy-800);
+  color: #ffffff;
+}
+
+.workspace-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar-nav {
+  width: 260px;
+  flex-shrink: 0;
+  background-color: var(--navy-900);
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.625rem 0.85rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.sidebar-link.active {
+  background-color: var(--purple-600);
+  color: #ffffff;
+}
+
+.surface-card {
+  background: #ffffff;
+  border: 1px solid var(--slate-200);
+  border-radius: 0.75rem;
+}
+
+.item-thumb {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid var(--slate-200);
+  background: #f1f5f9;
+}
+
+.item-thumb-fallback {
+  width: 84px;
+  height: 84px;
+  border-radius: 0.5rem;
+  border: 1px solid var(--slate-200);
+  background: linear-gradient(135deg, #f8fafc 0%, #ede9fe 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy-900);
+  font-size: 1.4rem;
+}
+
+.progress-slim {
+  height: 8px;
+  background-color: #f1f5f9;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-slim-fill {
+  height: 100%;
+  background-color: var(--navy-900);
+}
+
+@media (max-width: 991.98px) {
+  .sidebar-nav {
+    display: none;
+  }
+}

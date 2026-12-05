@@ -1,0 +1,158 @@
+-- Smart Lost and Found Matching System: MySQL Database Schema
+CREATE DATABASE IF NOT EXISTS smart_lost_found
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE smart_lost_found;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('USER', 'ADMIN') NOT NULL DEFAULT 'USER',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  department VARCHAR(140) NOT NULL DEFAULT 'Computer Science',
+  avatar_initials VARCHAR(8) NOT NULL DEFAULT 'LF',
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  token VARCHAR(128) PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  CONSTRAINT fk_session_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL UNIQUE,
+  description VARCHAR(255) DEFAULT '',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS lost_items (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(180) NOT NULL,
+  description TEXT NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  location VARCHAR(200) NOT NULL,
+  building VARCHAR(120) NOT NULL,
+  date_lost DATE NOT NULL,
+  color_brand VARCHAR(120) DEFAULT 'Unspecified',
+  identifying_marks VARCHAR(255) DEFAULT 'None listed',
+  contact_preference VARCHAR(160),
+  image_url VARCHAR(500),
+  status ENUM('PENDING', 'MATCHED', 'RESOLVED', 'ARCHIVED') NOT NULL DEFAULT 'PENDING',
+  verification_status ENUM('PENDING_REVIEW', 'VERIFIED', 'REJECTED') NOT NULL DEFAULT 'PENDING_REVIEW',
+  verified_by VARCHAR(120),
+  verified_at DATETIME,
+  rejection_reason VARCHAR(300),
+  user_id BIGINT NOT NULL,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_lost_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS found_items (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(180) NOT NULL,
+  description TEXT NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  location VARCHAR(200) NOT NULL,
+  building VARCHAR(120) NOT NULL,
+  date_found DATE NOT NULL,
+  color_brand VARCHAR(120) DEFAULT 'Unspecified',
+  identifying_marks VARCHAR(255) DEFAULT 'None listed',
+  contact_preference VARCHAR(160),
+  image_url VARCHAR(500),
+  status ENUM('PENDING', 'MATCHED', 'RESOLVED', 'ARCHIVED') NOT NULL DEFAULT 'PENDING',
+  verification_status ENUM('PENDING_REVIEW', 'VERIFIED', 'REJECTED') NOT NULL DEFAULT 'PENDING_REVIEW',
+  verified_by VARCHAR(120),
+  verified_at DATETIME,
+  rejection_reason VARCHAR(300),
+  user_id BIGINT NOT NULL,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_found_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS smart_matches (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  lost_item_id BIGINT NOT NULL,
+  found_item_id BIGINT NOT NULL,
+  similarity_score INT NOT NULL,
+  name_score INT NOT NULL,
+  description_score INT NOT NULL,
+  category_score INT NOT NULL,
+  location_score INT NOT NULL,
+  date_score INT NOT NULL,
+  reasons_text TEXT NOT NULL,
+  match_summary VARCHAR(500) NOT NULL,
+  status ENUM('POTENTIAL', 'CONFIRMED', 'REJECTED', 'RESOLVED') NOT NULL DEFAULT 'POTENTIAL',
+  engine_source VARCHAR(40) NOT NULL DEFAULT 'JAVA_SIMILARITY_ENGINE',
+  user_confirmation_requested BOOLEAN NOT NULL DEFAULT FALSE,
+  user_confirmation_note VARCHAR(300),
+  requested_by VARCHAR(120),
+  requested_at DATETIME,
+  reviewed_by VARCHAR(120),
+  reviewed_at DATETIME,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_match_pair (lost_item_id, found_item_id),
+  CONSTRAINT fk_match_lost FOREIGN KEY (lost_item_id) REFERENCES lost_items(id) ON DELETE CASCADE,
+  CONSTRAINT fk_match_found FOREIGN KEY (found_item_id) REFERENCES found_items(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS claims (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  found_item_id BIGINT NOT NULL,
+  lost_item_id BIGINT NULL,
+  match_id BIGINT NULL,
+  claimant_user_id BIGINT NOT NULL,
+  proof_color_brand VARCHAR(160) NOT NULL,
+  proof_identifying_marks VARCHAR(300) NOT NULL,
+  proof_description TEXT NOT NULL,
+  proof_location_details VARCHAR(240),
+  status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+  admin_notes VARCHAR(400),
+  reviewed_by VARCHAR(120),
+  reviewed_at DATETIME,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_claim_found FOREIGN KEY (found_item_id) REFERENCES found_items(id) ON DELETE CASCADE,
+  CONSTRAINT fk_claim_lost FOREIGN KEY (lost_item_id) REFERENCES lost_items(id) ON DELETE SET NULL,
+  CONSTRAINT fk_claim_match FOREIGN KEY (match_id) REFERENCES smart_matches(id) ON DELETE SET NULL,
+  CONSTRAINT fk_claim_user FOREIGN KEY (claimant_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  target_user_id BIGINT NULL,
+  title VARCHAR(200) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  category VARCHAR(40) NOT NULL DEFAULT 'MATCH_FOUND',
+  related_match_id BIGINT NULL,
+  related_report_id BIGINT NULL,
+  is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  actor_name VARCHAR(120) NOT NULL,
+  actor_role VARCHAR(20) NOT NULL,
+  action VARCHAR(180) NOT NULL,
+  target_title VARCHAR(200) NOT NULL,
+  target_type VARCHAR(30) NOT NULL,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
