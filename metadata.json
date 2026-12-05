@@ -1,0 +1,8 @@
+{
+  "name": "Remix Smart Lost and Found Matching System",
+  "description": "Final-year engineering project: Smart Lost and Found Matching System using multi-factor similarity scoring and AI semantic verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
